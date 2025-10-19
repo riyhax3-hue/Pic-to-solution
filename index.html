@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI ম্যাথ সলভার</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* ফন্ট সেটআপ: ইন্টার ফন্ট ব্যবহার করা হচ্ছে */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f7f7;
+            color: #1f2937;
+        }
+        /* কাস্টম স্ক্রোলবার */
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 8px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background-color: #d1d5db;
+            border-radius: 4px;
+        }
+
+        /* মডাল ব্যাকড্রপ এবং ট্রানজিশন */
+        .modal-backdrop {
+            background-color: rgba(0, 0, 0, 0.7);
+            transition: opacity 0.3s ease-out;
+            visibility: hidden;
+            opacity: 0;
+        }
+        .modal-backdrop.show {
+            visibility: visible;
+            opacity: 1;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8">
+
+    <!-- *** ডেভেলপার তথ্য মডাল (শুরু) *** -->
+    <div id="developerModal" class="modal-backdrop fixed inset-0 z-50 flex items-center justify-center">
+        <div class="bg-white rounded-xl shadow-2xl p-6 w-11/12 max-w-md transform scale-100 transition duration-300 ease-out">
+            
+            <!-- মডাল হেডার -->
+            <div class="flex justify-between items-center border-b pb-3 mb-4">
+                <h3 class="text-2xl font-bold text-blue-600">ডেভেলপার তথ্য</h3>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600 focus:outline-none p-1 transition duration-150">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+
+            <!-- মডাল বডি -->
+            <div class="text-gray-700 space-y-3">
+                <p>এই AI ম্যাথ সলভার অ্যাপটি তৈরি করেছেন:</p>
+                
+                <div class="bg-blue-50 p-3 rounded-lg border border-blue-200">
+                    <p class="font-semibold text-lg text-blue-700 mb-1">MD Mahiuzzaman Riyad</p>
+                    <div class="flex flex-col space-y-1 text-sm">
+                        <!-- Facebook Link -->
+                        <a href="https://www.facebook.com/mdmahiuzzamanriyad" target="_blank" class="text-blue-500 hover:text-blue-700 hover:underline transition duration-150 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.675 0h-21.35c-.732 0-1.325.593-1.325 1.325v21.351c0 .732.593 1.324 1.325 1.324h11.498v-9.294h-3.13v-3.621h3.13v-2.671c0-3.1 1.893-4.788 4.659-4.788 1.325 0 2.464.099 2.793.143v3.24l-1.921.001c-1.503 0-1.791.716-1.791 1.767v2.308h3.585l-.467 3.622h-3.118v9.294h6.117c.732 0 1.325-.593 1.325-1.324v-21.351c0-.732-.593-1.325-1.325-1.325z"/></svg>
+                            Visit on Facebook
+                        </a>
+                        <!-- Telegram Link -->
+                        <a href="https://t.me/c/3109107751/5" target="_blank" class="text-blue-500 hover:text-blue-700 hover:underline transition duration-150 flex items-center">
+                            <svg class="w-4 h-4 mr-2" fill="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M11.944 0a12 12 0 1 0 12 12 12 12 0 0 0-12-12zm4.343 7.828l-8.686 3.018a.65.65 0 0 0-.012 1.258l2.678.826 6.307-3.966c.2-.127.375-.027.228.125l-4.72 4.316.002.001-.264 2.518a.72.72 0 0 0 1.05.698l1.458-.934 3.033 2.22c.5.314.877.164 1.013-.448l2.075-9.846c.174-.783-.243-1.13-1.018-.79z"/></svg>
+                            Visit on Telegram
+                        </a>
+                    </div>
+                </div>
+                
+            </div>
+
+            <!-- মডাল ফুটার -->
+            <div class="mt-4 pt-3 border-t flex justify-end">
+                <button onclick="closeModal()" class="px-4 py-2 bg-blue-600 text-white font-medium rounded-lg hover:bg-blue-700 transition duration-150">
+                    বন্ধ করুন
+                </button>
+            </div>
+        </div>
+    </div>
+    <!-- *** ডেভেলপার তথ্য মডাল (শেষ) *** -->
+
+
+    <div id="app" class="max-w-4xl mx-auto bg-white shadow-2xl rounded-xl p-6 md:p-10 transform transition duration-500 hover:shadow-3xl">
+        
+        <header class="text-center mb-8">
+            <h1 class="text-4xl font-extrabold text-blue-700 mb-2 tracking-tight">AI গণিত সমাধানকারী 🧠</h1>
+            <p class="text-gray-500 text-lg">ছবি আপলোড করুন এবং আপনার প্রশ্ন লিখুন</p>
+        </header>
+
+        <!-- ইনপুট বিভাগ -->
+        <div class="space-y-6">
+            <!-- ইমেজ আপলোড -->
+            <div class="bg-gray-50 p-5 rounded-lg border-2 border-dashed border-gray-300 transition duration-300 hover:border-blue-500">
+                <label for="imageUpload" class="block text-sm font-medium text-gray-700 mb-2 cursor-pointer">১. গণিতের ছবিটি নির্বাচন করুন (JPG/PNG)</label>
+                <input type="file" id="imageUpload" accept="image/jpeg, image/png" class="block w-full text-sm text-gray-900 border border-gray-300 rounded-lg cursor-pointer bg-white focus:outline-none file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100">
+                <div id="previewContainer" class="mt-4 hidden max-h-48 overflow-hidden rounded-lg shadow-md">
+                    <img id="imagePreview" src="" alt="ছবি প্রিভিউ" class="w-full h-full object-cover">
+                </div>
+            </div>
+
+            <!-- প্রম্পট ইনপুট -->
+            <div>
+                <label for="promptInput" class="block text-sm font-medium text-gray-700 mb-2">২. আপনার প্রশ্ন লিখুন (যেমন: "সমাধানটি ব্যাখ্যা সহ দাও")</label>
+                <textarea id="promptInput" rows="3" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-blue-500 focus:border-blue-500 transition duration-150 shadow-sm resize-none" placeholder="আপনার প্রশ্নটি এখানে লিখুন..."></textarea>
+            </div>
+
+            <!-- সলভ বাটন -->
+            <button id="solveButton" class="w-full flex items-center justify-center px-6 py-3 border border-transparent text-base font-medium rounded-xl shadow-lg text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition duration-300 transform active:scale-95 disabled:bg-gray-400 disabled:cursor-not-allowed" disabled>
+                <span id="buttonText">সমাধান বের করুন</span>
+                <svg id="loadingSpinner" class="animate-spin -ml-1 mr-3 h-5 w-5 text-white hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                    <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                </svg>
+            </button>
+        </div>
+
+        <!-- ফলাফল বিভাগ -->
+        <div class="mt-10">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4 border-b pb-2">৩. ফলাফল</h2>
+            <div id="resultContainer" class="min-h-32 p-5 bg-white border border-gray-200 rounded-lg shadow-inner overflow-y-auto custom-scrollbar">
+                <p id="resultText" class="text-gray-600 italic">এখানে আপনার গণিতের সমাধানটি প্রদর্শিত হবে...</p>
+                <!-- এরর মেসেজ ডিসপ্লে -->
+                <div id="errorBox" class="hidden mt-4 p-3 bg-red-100 border border-red-400 text-red-700 rounded-lg" role="alert">
+                    <p id="errorMessage"></p>
+                    <p class="mt-2 text-sm font-semibold">API কী ব্যবহার করে কলটি করার সময় কোনো সমস্যা হয়েছে।</p>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // *******************************************************************
+        // ********************* আপনার API Key সংযুক্ত করা হয়েছে *********************
+        // *******************************************************************
+        const apiKey = "AIzaSyCOZ36Ml4HfpLOftBVhecFRBZ0tvwnAMGU"; 
+        
+        const API_URL = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+
+        const developerModal = document.getElementById('developerModal');
+        const imageUpload = document.getElementById('imageUpload');
+        const promptInput = document.getElementById('promptInput');
+        const solveButton = document.getElementById('solveButton');
+        const buttonText = document.getElementById('buttonText');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const resultText = document.getElementById('resultText');
+        const previewContainer = document.getElementById('previewContainer');
+        const imagePreview = document.getElementById('imagePreview');
+        const errorBox = document.getElementById('errorBox');
+        const errorMessage = document.getElementById('errorMessage');
+
+        let base64ImageData = null;
+        let mimeType = null;
+
+        // --- মডাল ফাংশন ---
+        function showModal() {
+            developerModal.classList.add('show');
+        }
+
+        function closeModal() {
+            developerModal.classList.remove('show');
+        }
+        
+        // --- ইউটিলিটি ফাংশন: ফাইলকে Base64 এ রূপান্তর ---
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.readAsDataURL(file);
+                reader.onload = () => {
+                    const [type, data] = reader.result.split(',');
+                    resolve({
+                        data: data,
+                        mimeType: type.match(/:(.*?);/)[1]
+                    });
+                };
+                reader.onerror = error => reject(error);
+            });
+        }
+
+        // --- UI কন্ট্রোল: ইমেজ ইনপুট হ্যান্ডলার ---
+        imageUpload.addEventListener('change', async (event) => {
+            const file = event.target.files[0];
+            base64ImageData = null;
+            mimeType = null;
+            solveButton.disabled = true;
+            resultText.innerHTML = 'এখানে আপনার গণিতের সমাধানটি প্রদর্শিত হবে...';
+            errorBox.classList.add('hidden');
+
+            if (file) {
+                if (!file.type.startsWith('image/')) {
+                    displayError('দয়া করে একটি ছবি ফাইল (.jpg, .png) নির্বাচন করুন।');
+                    return;
+                }
+
+                // প্রিভিউ দেখান
+                imagePreview.src = URL.createObjectURL(file);
+                previewContainer.classList.remove('hidden');
+
+                try {
+                    const result = await fileToBase64(file);
+                    base64ImageData = result.data;
+                    mimeType = result.mimeType;
+                    solveButton.disabled = false;
+                } catch (error) {
+                    console.error("Base64 রূপান্তরে ব্যর্থ:", error);
+                    displayError('ছবি লোড করতে সমস্যা হয়েছে। ফাইল সাইজ খুব বড় হতে পারে।');
+                }
+            } else {
+                previewContainer.classList.add('hidden');
+            }
+        });
+
+        // --- এপিআই কল ফাংশন (Exponential Backoff সহ) ---
+        async function fetchWithRetry(url, options, maxRetries = 5) {
+            for (let i = 0; i < maxRetries; i++) {
+                try {
+                    const response = await fetch(url, options);
+                    if (!response.ok) {
+                        // 429 Too Many Requests হলে রিট্রাই
+                        if (response.status === 429 && i < maxRetries - 1) {
+                            const delay = Math.pow(2, i) * 1000; // Exponential backoff (1s, 2s, 4s, 8s, 16s)
+                            await new Promise(resolve => setTimeout(resolve, delay));
+                            continue;
+                        }
+                        const errorBody = await response.json().catch(() => ({}));
+                        throw new Error(`HTTP ত্রুটি! স্ট্যাটাস: ${response.status}. বার্তা: ${errorBody.error?.message || response.statusText}`);
+                    }
+                    return response.json();
+                } catch (error) {
+                    if (i === maxRetries - 1) {
+                        throw error;
+                    }
+                    // Console log is suppressed as per instructions.
+                }
+            }
+        }
+        
+        // --- মূল সমাধান ফাংশন ---
+        async function solveMathProblem() {
+            if (!base64ImageData) {
+                displayError('দয়া করে একটি গণিতের ছবি আপলোড করুন।');
+                return;
+            }
+            if (apiKey === "YOUR_GEMINI_API_KEY_HERE" || apiKey === "") {
+                displayError('API Key সেট করা হয়নি। সঠিকভাবে কাজ করার জন্য একটি কী প্রয়োজন।');
+                return;
+            }
+
+            // UI লোডিং অবস্থা সেট করুন
+            solveButton.disabled = true;
+            buttonText.textContent = 'সমাধান হচ্ছে...';
+            loadingSpinner.classList.remove('hidden');
+            resultText.innerHTML = 'সমাধান তৈরি হচ্ছে, অনুগ্রহ করে অপেক্ষা করুন...';
+            errorBox.classList.add('hidden');
+
+            const userPrompt = promptInput.value.trim() || "এই ছবিতে থাকা গণিত সমস্যার সমাধানটি ধাপে ধাপে বিস্তারিতভাবে দাও।";
+            
+            const payload = {
+                contents: [
+                    {
+                        role: "user",
+                        parts: [
+                            { text: userPrompt },
+                            {
+                                inlineData: {
+                                    mimeType: mimeType,
+                                    data: base64ImageData
+                                }
+                            }
+                        ]
+                    }
+                ],
+                tools: [{ "google_search": {} }], 
+            };
+
+            try {
+                // API_URL এ API Key যুক্ত আছে
+                const response = await fetchWithRetry(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const candidate = response.candidates?.[0];
+                let solutionText = "সমাধান পাওয়া যায়নি।";
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    solutionText = candidate.content.parts[0].text;
+                }
+
+                // উত্তরটিকে Markdown থেকে HTML এ রূপান্তর করা
+                resultText.innerHTML = formatMarkdownToHtml(solutionText);
+
+                // *** সমাধান সফল হলে মডালটি দেখাও ***
+                showModal();
+                
+            } catch (error) {
+                console.error("API কল ব্যর্থ:", error);
+                let errorMsg = `সমাধান আনতে সমস্যা হয়েছে: ${error.message}`;
+                if (error.message.includes('403')) {
+                    errorMsg = 'API সংযোগে ত্রুটি (403 Forbidden)। সম্ভবত API Key টি বর্তমানে অ্যাক্সেস পাচ্ছে না।';
+                } else if (error.message.includes('400')) {
+                    errorMsg = 'অনুরোধে ত্রুটি (400 Bad Request)। ছবিতে কোনো সমস্যা থাকতে পারে বা কীওয়ার্ড ভুল।';
+                }
+                displayError(errorMsg);
+            } finally {
+                // UI স্বাভাবিক অবস্থায় ফেরান
+                solveButton.disabled = base64ImageData === null; 
+                buttonText.textContent = 'সমাধান বের করুন';
+                loadingSpinner.classList.add('hidden');
+            }
+        }
+
+        // --- Markdown থেকে HTML রূপান্তর ফাংশন (সাধারণ মার্কডাউন সাপোর্ট) ---
+        function formatMarkdownToHtml(markdownText) {
+            // বেসিক প্যারাগ্রাফ এবং নিউলাইন
+            let html = markdownText.replace(/\n/g, '<br>');
+
+            // হেডিং (সাধারণত ব্যবহার হয় না, তবে প্রস্তুত থাকা ভালো)
+            html = html.replace(/### (.*?)<br>/g, '<h3 class="text-xl font-bold mt-4 mb-2">$1</h3>');
+            html = html.replace(/## (.*?)<br>/g, '<h2 class="text-2xl font-bold mt-6 mb-3">$1</h2>');
+            html = html.replace(/# (.*?)<br>/g, '<h1 class="text-3xl font-bold mt-8 mb-4">$1</h1>');
+
+            // বোল্ড
+            html = html.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+            
+            // তালিকার জন্য (সাধারণত * বা - ব্যবহৃত হয়)
+            html = html.replace(/<br>\* (.*?)<br>/g, '<ul class="list-disc ml-6 my-2"><li>$1</li></ul>');
+            html = html.replace(/<br>\- (.*?)<br>/g, '<ul class="list-disc ml-6 my-2"><li>$1</li></ul>');
+            
+            // কোড ব্লক (```code```)
+            html = html.replace(/```(.*?)```/gs, (match, content) => {
+                // ভাষা নির্দেশিকা বাদ দিন (যদি থাকে)
+                const codeContent = content.trim().replace(/^[a-zA-Z]+\s*\n/, '').trim(); 
+                return `<pre class="bg-gray-100 p-3 rounded-lg my-3 overflow-x-auto text-sm border border-gray-300"><code>${codeContent}</code></pre>`;
+            });
+
+            // MathJax/LaTeX এর জন্য $...$ বা $$...$$ ফরম্যাট করা
+            html = html.replace(/\$\$ (.*?) \$\$/g, '<div class="mathjax-block text-center text-xl font-mono p-2 my-2 bg-yellow-50 border border-yellow-200 rounded-md">$1</div>');
+            html = html.replace(/\$(.*?)\$/g, '<span class="mathjax-inline font-mono italic text-red-700">$1</span>');
+            
+            return html;
+        }
+
+        // --- এরর ডিসপ্লে ফাংশন ---
+        function displayError(message) {
+            errorMessage.textContent = message;
+            errorBox.classList.remove('hidden');
+            resultText.innerHTML = ''; // ফলাফলের টেক্সট মুছা
+        }
+
+        // --- ইভেন্ট লিসেনার সেটআপ ---
+        solveButton.addEventListener('click', solveMathProblem);
+        promptInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                if (!solveButton.disabled) {
+                    solveMathProblem();
+                }
+            }
+        });
+
+        // প্রাথমিক নির্দেশাবলী
+        window.onload = function() {
+            resultText.innerHTML = 'অনুগ্রহ করে বাম দিকে "Browse" বাটনে ক্লিক করে গণিত সমস্যার একটি ছবি আপলোড করুন এবং তারপর "সমাধান বের করুন" বোতামে ক্লিক করুন।';
+        };
+
+    </script>
+</body>
+</html>
